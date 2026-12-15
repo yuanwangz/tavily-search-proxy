@@ -1,0 +1,24 @@
+name = "tavily-search-proxy"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+# Default provider failover order. Only configured providers are active.
+PROVIDER_ORDER = "tavily,brave,serper,exa,searxng,tavily_keyless"
+# Fallback to Tavily keyless mode from Cloudflare edge when configured keys are absent or exhausted.
+ENABLE_TAVILY_KEYLESS = "true"
+# Cooldown seconds for upstream rate limit (429), quota exhaustion (432/401/403), and transient 5xx/network errors.
+RATE_LIMIT_COOLDOWN_SEC = "60"
+QUOTA_COOLDOWN_SEC = "21600"
+ERROR_COOLDOWN_SEC = "30"
+UPSTREAM_TIMEOUT_MS = "15000"
+# Set to "true" only if you intentionally want unauthenticated access (not recommended).
+ALLOW_PUBLIC_ACCESS = "false"
+
+# Configure secrets via `npx wrangler secret put <NAME>`:
+# - PROXY_API_KEYS    (required unless ALLOW_PUBLIC_ACCESS=true; comma-separated client bearer tokens)
+# - TAVILY_API_KEYS   (optional; comma-separated Tavily API keys)
+# - BRAVE_API_KEYS    (optional; comma-separated Brave Search API keys)
+# - SERPER_API_KEYS   (optional; comma-separated Serper.dev API keys)
+# - EXA_API_KEYS      (optional; comma-separated Exa API keys)
+# - SEARXNG_URLS      (optional; comma-separated SearXNG base URLs, e.g. https://search.example.com)

@@ -1,0 +1,16 @@
+{
+  "name": "tavily-search-proxy",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker search gateway exposing the Tavily API with multi-key rotation, cooldown failover, and pluggable search providers (Tavily, Brave, Serper, Exa, SearXNG).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
