@@ -325,3 +325,20 @@ test('unauthenticated /health returns minimal ok without exposing provider count
   const data = await res.json();
   assert.deepEqual(data, { ok: true });
 });
+
+test('formats nested upstream error objects cleanly instead of [object Object]', async () => {
+  resetPools();
+  const worker = createWorker({
+    fetch: async () => jsonRes({ detail: { error: { code: 'RATE_LIMIT', msg: 'Too many requests' } } }, 429),
+  });
+
+  const res = await worker.fetch(
+    makeRequest('/search', { body: { query: 'test' }, headers: { authorization: 'Bearer p1' } }),
+    { PROXY_API_KEYS: 'p1', ENABLE_TAVILY_KEYLESS: 'true' },
+  );
+  assert.equal(res.status, 429);
+  const data = await res.json();
+  assert.equal(data.detail.error.includes('[object Object]'), false);
+  assert.match(data.detail.error, /RATE_LIMIT/);
+});
+

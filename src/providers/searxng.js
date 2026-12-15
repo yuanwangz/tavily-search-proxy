@@ -1,7 +1,7 @@
 // SearXNG multi-instance adapter normalized to Tavily response format.
 
 import { parseList, selectCandidates, markSuccess, markFailure, getPoolStats } from '../pool.js';
-import { buildScopedQuery, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs } from '../normalize.js';
+import { buildScopedQuery, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs, extractErrorMessage } from '../normalize.js';
 
 export const searxngProvider = {
   name: 'searxng',
@@ -79,7 +79,7 @@ export const searxngProvider = {
       }
 
       const status = res.ok ? 502 : res.status;
-      const reason = json?.error || text.slice(0, 300) || `HTTP ${status}`;
+      const reason = extractErrorMessage(json, text, status);
       const decision = markFailure(
         'searxng',
         rawBase,

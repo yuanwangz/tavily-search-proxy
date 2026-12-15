@@ -1,7 +1,7 @@
 // Serper.dev (Google Search) API adapter normalized to Tavily response format.
 
 import { parseList, selectCandidates, markSuccess, markFailure, getPoolStats } from '../pool.js';
-import { buildScopedQuery, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs } from '../normalize.js';
+import { buildScopedQuery, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs, extractErrorMessage } from '../normalize.js';
 
 const DEFAULT_BASE_URL = 'https://google.serper.dev';
 const TBS_MAP = {
@@ -98,7 +98,7 @@ export const serperProvider = {
       }
 
       const status = res.ok ? 502 : res.status;
-      const reason = json?.message || json?.error || text.slice(0, 300) || `HTTP ${status}`;
+      const reason = extractErrorMessage(json, text, status);
       const decision = markFailure(
         'serper',
         key,

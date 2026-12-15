@@ -1,7 +1,7 @@
 // Brave Search API adapter normalized to Tavily response format.
 
 import { parseList, selectCandidates, markSuccess, markFailure, getPoolStats } from '../pool.js';
-import { buildScopedQuery, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs } from '../normalize.js';
+import { buildScopedQuery, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs, extractErrorMessage } from '../normalize.js';
 
 const DEFAULT_BASE_URL = 'https://api.search.brave.com';
 const FRESHNESS_MAP = {
@@ -101,7 +101,7 @@ export const braveProvider = {
       }
 
       const status = res.ok ? 502 : res.status;
-      const reason = json?.error?.detail || json?.message || text.slice(0, 300) || `HTTP ${status}`;
+      const reason = extractErrorMessage(json, text, status);
       const decision = markFailure(
         'brave',
         key,

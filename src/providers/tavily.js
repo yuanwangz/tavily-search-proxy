@@ -1,7 +1,7 @@
 // Tavily upstream provider: multi-key pool + optional keyless fallback + /extract pass-through.
 
 import { parseList, selectCandidates, markSuccess, markFailure, getPoolStats } from '../pool.js';
-import { fetchWithTimeout, getTimeoutMs } from '../normalize.js';
+import { fetchWithTimeout, getTimeoutMs, extractErrorMessage } from '../normalize.js';
 
 const DEFAULT_BASE_URL = 'https://api.tavily.com';
 
@@ -78,7 +78,7 @@ async function runWithTavilyPool({ path, body, env, ctx }) {
     }
 
     const status = res.ok ? 502 : res.status;
-    const reason = res.json?.detail?.error || res.json?.error || res.text?.slice(0, 300) || `HTTP ${status}`;
+    const reason = extractErrorMessage(res.json, res.text, status);
     const decision = markFailure('tavily', key, { status, retryAfter: res.retryAfter, reason }, env, ctx.now());
     lastErr = { ok: false, status: status || 502, retryable: decision.failover, error: reason };
     if (!decision.failover) return lastErr;
@@ -135,7 +135,7 @@ export const tavilyKeylessProvider = {
     }
 
     const status = res.ok ? 502 : res.status;
-    const reason = res.json?.detail?.error || res.json?.error || res.text?.slice(0, 300) || `HTTP ${status}`;
+    const reason = extractErrorMessage(res.json, res.text, status);
     const decision = markFailure('tavily_keyless', 'keyless', { status, retryAfter: res.retryAfter, reason }, env, ctx.now());
     return { ok: false, status: status || 502, retryable: decision.failover, error: reason };
   },

@@ -150,6 +150,31 @@ export function getTimeoutMs(env = {}) {
   return Number.isFinite(n) && n >= 1000 ? Math.min(n, 60000) : 15000;
 }
 
+export function extractErrorMessage(json, text, status) {
+  const candidates = [
+    json?.detail?.error,
+    json?.detail,
+    json?.error?.detail,
+    json?.error?.message,
+    json?.error,
+    json?.message,
+  ];
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim()) return c.trim().slice(0, 300);
+  }
+  for (const c of candidates) {
+    if (c && typeof c === 'object') {
+      try {
+        return JSON.stringify(c).slice(0, 300);
+      } catch {
+        // ignore
+      }
+    }
+  }
+  const raw = String(text || '').trim();
+  return raw ? raw.slice(0, 300) : `HTTP ${status}`;
+}
+
 export async function fetchWithTimeout(fetchImpl, url, init, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

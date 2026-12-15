@@ -1,7 +1,7 @@
 // Exa Search API adapter normalized to Tavily response format.
 
 import { parseList, selectCandidates, markSuccess, markFailure, getPoolStats } from '../pool.js';
-import { timeRangeToIsoStart, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs } from '../normalize.js';
+import { timeRangeToIsoStart, normalizeResults, buildTavilyResponse, fetchWithTimeout, getTimeoutMs, extractErrorMessage } from '../normalize.js';
 
 const DEFAULT_BASE_URL = 'https://api.exa.ai';
 
@@ -99,7 +99,7 @@ export const exaProvider = {
       }
 
       const status = res.ok ? 502 : res.status;
-      const reason = json?.error || json?.message || text.slice(0, 300) || `HTTP ${status}`;
+      const reason = extractErrorMessage(json, text, status);
       const decision = markFailure(
         'exa',
         key,
